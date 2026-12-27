@@ -10,7 +10,7 @@ WORKDIR /app
 RUN apk add --no-cache bash curl tzdata
 
 # Copia codice dell'applicazione e asset
-COPY server.py scan_mods.py curated.py enrich_modhub.py backup_mods.py index.html ./
+COPY server.py config.py scan_mods.py curated.py enrich_modhub.py backup_mods.py index.html ./
 COPY assets/ ./assets/
 COPY icons/ ./icons/
 
@@ -22,6 +22,7 @@ EXPOSE 8025
 
 # Variabili d'ambiente predefinite
 ENV PORT=8025 \
+    FS25_BIND=0.0.0.0 \
     FS25_MODS_DIR=/mods \
     FS25_ARCHIVE_DIR=/backup_mods \
     FS25_KINGMODS_DB=/scraper/kingmods_fs25.db \

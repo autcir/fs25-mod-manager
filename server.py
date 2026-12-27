@@ -17,6 +17,7 @@ import sys
 import os
 import json
 import sqlite3
+import getpass
 import subprocess
 import mimetypes
 import urllib.parse
@@ -27,6 +28,8 @@ from xml.sax.saxutils import escape as xml_escape
 from datetime import datetime
 from pathlib import Path
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+
+import config
 
 BASE_DIR = Path(__file__).resolve().parent
 ROOT_PROJECT = BASE_DIR.parent
@@ -52,28 +55,24 @@ def carica_configurazione():
     if game_env:
         game_dir = Path(game_env)
     else:
-        default_dir = Path("/home/autcir/Games/FarmingSimulator25/mods")
-        if default_dir.exists():
-            game_dir = default_dir
-        else:
-            win_docs = Path.home() / "Documents" / "My Games" / "FarmingSimulator2025" / "mods"
-            game_dir = win_docs if win_docs.exists() else default_dir
+        steam_mods = config.profile_dir() / "mods"
+        candidates = [Path.home() / "Games" / "FarmingSimulator25" / "mods", steam_mods,
+                      Path.home() / "Documents" / "My Games" / "FarmingSimulator2025" / "mods"]
+        game_dir = next((c for c in candidates if c.exists()), steam_mods)
 
     # 3. Cartella profilo Wine/Proton/Windows (savegames)
     wine_env = os.environ.get("FS25_WINE_DOCS") or cfg.get("wine_game_root")
     if wine_env:
         wine_root = Path(wine_env)
     else:
-        default_wine = Path("/home/autcir/Games/umu/umu-farming25/drive_c/users/steamuser/Documents/My Games/FarmingSimulator2025")
-        if default_wine.exists():
-            wine_root = default_wine
-        else:
-            win_save = Path.home() / "Documents" / "My Games" / "FarmingSimulator2025"
-            wine_root = win_save if win_save.exists() else default_wine
+        steam_profile = config.profile_dir()
+        candidates = [Path.home() / "Games/umu/umu-farming25/drive_c/users/steamuser/Documents/My Games/FarmingSimulator2025",
+                      steam_profile, Path.home() / "Documents" / "My Games" / "FarmingSimulator2025"]
+        wine_root = next((c for c in candidates if c.exists()), steam_profile)
 
     # 4. Lanciatore del gioco (run.sh o script)
     launcher_env = os.environ.get("FS25_LAUNCHER") or cfg.get("game_launcher")
-    launcher = Path(launcher_env) if launcher_env else Path("/home/autcir/Games/FarmingSimulator25/run.sh")
+    launcher = Path(launcher_env) if launcher_env else Path.home() / "Games" / "FarmingSimulator25" / "run.sh"
 
     # 5. Database KingMods
     db_env = os.environ.get("FS25_KINGMODS_DB") or cfg.get("kingmods_db")
@@ -86,7 +85,7 @@ def carica_configurazione():
 
     # 6. Disco di backup esterno
     backup_env = os.environ.get("FS25_BACKUP_DISK") or cfg.get("backup_disco")
-    backup_disk = Path(backup_env) if backup_env else Path("/run/media/autcir/EROSBACKUP")
+    backup_disk = Path(backup_env) if backup_env else Path("/run/media") / getpass.getuser() / "EROSBACKUP"
 
     return archive_dir, game_dir, wine_root, launcher, db_path, backup_disk
 
@@ -732,7 +731,7 @@ def query_kingmods(query, limit=20):
 # Fonte unica: i set si leggono da run.sh (riga SET_MOD="..." e righe `nome) SET_MOD="cartella"`), così il
 # Mod Manager e i lanciatori usano gli stessi nomi e le stesse cartelle senza cambiare run.sh.
 PROFILI_FILE = BASE_DIR / "data" / "profili.json"
-BACKUP_DISCO = Path("/run/media/autcir/EROSBACKUP")
+BACKUP_DISCO = Path("/run/media") / getpass.getuser() / "EROSBACKUP"
 BACKUP_SOTTOCARTELLA = "fs25-mods"
 MODHUB_CACHE = BASE_DIR / "data" / "modhub_cache.json"
 MODHUB_REFERER = "https://www.farming-simulator.com/"
@@ -1484,7 +1483,9 @@ def avvia_obs():
         return False
 
 
-def run_server(port=8025, host="127.0.0.1"):
+def run_server(port=8025, host=None):
+    # Only this computer. Inside a container the port is published on 127.0.0.1 by docker-compose.yml.
+    host = host or os.environ.get("FS25_BIND", "127.0.0.1")
     ThreadingHTTPServer.allow_reuse_address = True
     httpd = ThreadingHTTPServer((host, port), ModManagerHandler)
     print(f"Mod Manager FS25 attivo su http://{host}:{port} (solo da questo PC)")

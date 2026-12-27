@@ -1,16 +1,12 @@
-# Politica di Sicurezza — AgroDeck FS25
+# Security
 
-## 🔒 Principi di Isolamento e Garanzie
+Report a problem in private: [open a security advisory](https://github.com/autcir/fs25-mod-manager/security/advisories/new). Please do not write it in a public issue.
 
-AgroDeck FS25 adotta una politica rigorosa per garantire che l'esecuzione del manager non possa in nessun caso danneggiare l'installazione del gioco o causare perdita di file:
+What the program guarantees, and the tests check:
 
-- **Operazioni Atomiche sui File**: i salvataggi e i file di configurazione sono scritti in modo atomico.
-- **Divieto di Cancellazione Ricorsiva**: il server locale non possiede funzioni di cancellazione ricorsiva sul disco.
-- **Isolamento dell'Archivio Mod**: l'archivio delle mod (`mods/`) e le cartelle di backup sono trattati in sola lettura durante le normali sessioni di gioco.
-- **Controllo Concorrenza**: ogni richiesta di scrittura o attivazione verifica preventivamente che il processo di Farming Simulator 25 non sia in esecuzione (`pgrep FarmingSimulator2025Game.exe`).
+- it answers only on `127.0.0.1`;
+- it never deletes files of the mod archive;
+- it refuses paths outside the expected folders;
+- it changes nothing while the game is running.
 
-## 🚨 Segnalazione Vulnerabilità
-
-Se riscontri un potenziale rischio per la sicurezza o un comportamento inatteso sui file:
-- Apri un'issue contrassegnata come security, oppure contatta direttamente i maintainer del progetto.
-- Risponderemo entro 24 ore con un fix prioritario.
+If one of these is not true on your computer, that is a security problem: tell us.

@@ -6,7 +6,7 @@ services:
     container_name: fs25-mod-manager
     restart: unless-stopped
     ports:
-      - "8025:8025"
+      - "127.0.0.1:8025:8025"
     volumes:
       # Dati applicazione (profili, cache, statistiche)
       - ./data:/app/data

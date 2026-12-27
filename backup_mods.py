@@ -9,7 +9,7 @@ Copia (mai sposta, mai cancella) i file veri di:
 Sulla destinazione non cancella niente: un file già copiato e uguale (stessa dimensione e data) si salta;
 se è cambiato, la copia vecchia viene rinominata in <nome>.vecchio-<data> e poi si copia il nuovo.
 
-    nice -n 19 ionice -c3 python3 backup_mods.py --dest /run/media/autcir/EROSBACKUP/fs25-mods
+    nice -n 19 ionice -c3 python3 backup_mods.py --dest /run/media/$USER/EROSBACKUP/fs25-mods
     python3 backup_mods.py --dest ... --prova      # dice cosa copierebbe, senza copiare
 """
 

@@ -5,6 +5,7 @@
 SHELL := /bin/bash
 PORT  ?= 8025
 URL   := http://127.0.0.1:$(PORT)
+BACKUP_DISK ?= /run/media/$(USER)/EROSBACKUP
 
 .DEFAULT_GOAL := help
 
@@ -69,8 +70,8 @@ status: ## Mostra lo stato del server, numero mod e stato del gioco FS25
 	else \
 		echo -e "FS25 Gioco:   CHIUSO (modifiche consentite)"; \
 	fi
-	@if [ -d "/run/media/autcir/EROSBACKUP" ]; then \
-		echo -e "EROSBACKUP:   \033[32mCOLLEGATO\033[0m (/run/media/autcir/EROSBACKUP)"; \
+	@if [ -d "$(BACKUP_DISK)" ]; then \
+		echo -e "EROSBACKUP:   \033[32mCOLLEGATO\033[0m ($(BACKUP_DISK))"; \
 	else \
 		echo -e "EROSBACKUP:   NON COLLEGATO"; \
 	fi
@@ -85,14 +86,14 @@ scan-fast: ## Scansione veloce locale (solo modDesc e icone, no scraping)
 scan-force: ## Scansione forzata (ignora la cache)
 	./aggiorna.sh --force
 
-test: ## Esegue l'intera suite di sicurezza e integrità (52 test)
+test: ## Esegue l'intera suite di sicurezza e integrità 
 	TMPDIR=/tmp python3 -m unittest test_sicurezza -v
 
 backup: ## Copia di sicurezza sul disco EROSBACKUP (se montato)
-	@if [ -d "/run/media/autcir/EROSBACKUP" ]; then \
-		nice -n 19 ionice -c3 python3 backup_mods.py --dest /run/media/autcir/EROSBACKUP/fs25-mods; \
+	@if [ -d "$(BACKUP_DISK)" ]; then \
+		nice -n 19 ionice -c3 python3 backup_mods.py --dest $(BACKUP_DISK)/fs25-mods; \
 	else \
-		echo "❌ Disco EROSBACKUP non montato in /run/media/autcir/EROSBACKUP"; \
+		echo "❌ Disco EROSBACKUP non montato in $(BACKUP_DISK)"; \
 		exit 1; \
 	fi
 

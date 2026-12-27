@@ -2,9 +2,12 @@ name: CI Suite
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main, dev ]
   pull_request:
-    branches: [ main, master ]
+    branches: [ main, dev ]
+
+permissions:
+  contents: read
 
 jobs:
   test:
@@ -12,11 +15,11 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.11", "3.12"]
+        python-version: ["3.11", "3.12", "3.13"]
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
@@ -25,9 +28,9 @@ jobs:
 
       - name: Verify Code Syntax
         run: |
-          python3 -m py_compile server.py scan_mods.py backup_mods.py
+          python3 -m py_compile server.py config.py scan_mods.py backup_mods.py
 
-      - name: Run 52 Automated Security Tests
+      - name: Run the safety tests
         run: |
           TMPDIR=/tmp python3 -m unittest test_sicurezza -v
 

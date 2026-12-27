@@ -17,6 +17,7 @@ import threading
 import unittest
 import zipfile
 from pathlib import Path
+from unittest import mock
 
 os.environ["MOD_MANAGER_NO_LAUNCH"] = "1"  # mai avviare gioco o OBS dai test
 
@@ -634,6 +635,24 @@ console.log(JSON.stringify(casi.map(escapeCell)));"""
         self.assertEqual(out[:4], ['"\'=1+1"', '"\'+1"', '"\'-1"', '"\'@SUM(A1)"'])
         self.assertTrue(out[4].startswith('"\'\t') and out[5].startswith('"\'\n'))
         self.assertEqual(out[6:], ['"ok"', '"a""b"', '"12"'])
+
+
+class PercorsiPredefiniti(unittest.TestCase):
+    """Nobody else has the folders of whoever wrote the program."""
+
+    def test_nessuna_cartella_personale_nel_codice(self):
+        for name in ("server.py", "config.py", "Makefile", "backup_mods.py"):
+            self.assertNotIn("/home/autcir", (server.BASE_DIR / name).read_text(encoding="utf-8"), name)
+            self.assertNotIn("/run/media/autcir", (server.BASE_DIR / name).read_text(encoding="utf-8"), name)
+
+    def test_senza_configurazione_trova_il_profilo_di_steam(self):
+        with tempfile.TemporaryDirectory() as home:
+            profile = Path(home) / ".local/share/Steam/steamapps/compatdata/2300320/pfx/drive_c/users/steamuser/Documents/My Games/FarmingSimulator2025"
+            (profile / "mods").mkdir(parents=True)
+            env = {k: v for k, v in os.environ.items() if not k.startswith("FS25_") and k != "XDG_CONFIG_HOME"}
+            with mock.patch.dict(os.environ, {**env, "HOME": home}, clear=True), mock.patch.object(server, "BASE_DIR", Path(home)):
+                _, game, wine, *_ = server.carica_configurazione()
+            self.assertEqual((game, wine), (profile / "mods", profile))
 
 
 if __name__ == "__main__":

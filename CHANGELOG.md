@@ -3,6 +3,15 @@
 Tutte le modifiche rilevanti al progetto sono documentate in questo file.
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce a [Semantic Versioning](https://semver.org/lang/it/).
 
+## [Non rilasciato]
+
+### Corretto
+- Senza configurazione il programma cercava il gioco nelle cartelle di chi lo ha scritto: ora lo trova sotto Steam e Proton.
+- Con Docker la pagina non si apriva: il programma ascoltava solo dentro il contenitore. Ora la porta è aperta soltanto su questo computer.
+
+### Cambiato
+- Presentazione, guida per chi contribuisce e pagina sulla sicurezza in inglese, con la schermata vera.
+
 ## [1.0.0] - 2026-11-21
 
 ### Aggiunto
