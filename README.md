@@ -1,6 +1,5 @@
 # FS25 Mod Manager
 
-[![CI](https://github.com/autcir/fs25-mod-manager/actions/workflows/ci.yml/badge.svg)](https://github.com/autcir/fs25-mod-manager/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 
 Keeps Farming Simulator 25 mods in order on Linux. Turn mods on and off from a page in your browser, without ever moving or deleting the original files.
